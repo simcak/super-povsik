@@ -1,0 +1,10 @@
+# Lokální poznámky pro AI asistenta (nepublikovat)
+CLAUDE.md
+.claude/
+
+# Zdrojové fotky a náhledy (do veřejného repa nepatří)
+reference/
+preview/
+
+node_modules/
+.DS_Store

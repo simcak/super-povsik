@@ -9,7 +9,7 @@ export class LevelError extends Error {}
 
 /**
  * Spojí úseky levelu vedle sebe a vytáhne z nich dlaždice, objekty a ozdoby.
- * Vrací { cols, rows, width, height, grid, crates, spawns, decor, sections, start, goal, coinTotal }.
+ * Vrací { cols, rows, width, height, grid, crates, spawns, decor, sections, start, goal, coinTotal, groundText }.
  */
 export function parseLevel(level) {
   if (!level.sections?.length) throw new LevelError(`Level „${level.id}“ nemá žádné úseky.`);
@@ -77,6 +77,7 @@ export function parseLevel(level) {
     start,
     goal,
     coinTotal,
+    groundText: level.groundText || null, // { text, col, row } – nápis vyrytý do hlíny
   };
 }
 

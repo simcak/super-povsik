@@ -6,10 +6,10 @@ import { buildHero } from './art/hero.js';
 import { PORTRAIT } from './art/portrait.js';
 import {
   buildCoinFrames, buildCrateFrames, buildCrateUsed, buildPowerups, buildHearts,
-  buildParkingSign, buildIcons, buildTouchButtons, buildParticles,
+  buildIcons, buildTouchButtons, buildParticles,
 } from './art/items.js';
 import { buildCar, CAR_KEYS } from './art/cars.js';
-import { buildPeople } from './art/people.js';
+import { buildPeople, buildHelpers } from './art/people.js';
 import {
   buildCheckpoint, buildGatehouse, buildBarrier, buildTires, buildConveyor, buildLift,
   buildGirder, buildPallet, buildCone, buildRoadSign, buildLamp, buildBush, buildFence, buildTree,
@@ -22,6 +22,7 @@ import {
   TILE_GROUND, TILE_BLOCK, TILE_PLATFORM, TILE_PALLET, SOLID,
 } from './levels/legend.js';
 import { TILE } from './config.js';
+import { drawText } from './engine/font.js';
 
 const C = toCanvas;
 const mapC = (arr) => arr.map(C);
@@ -38,7 +39,6 @@ export function assetTasks(assets) {
       assets.crateUsed = C(buildCrateUsed());
       assets.powerups = mapObj(buildPowerups(), C);
       assets.hearts = mapObj(buildHearts(), C);
-      assets.parking = C(buildParkingSign());
       assets.icons = mapObj(buildIcons(), C);
       assets.touch = mapObj(buildTouchButtons(), C);
       assets.particles = mapObj(buildParticles(), C);
@@ -46,11 +46,14 @@ export function assetTasks(assets) {
     () => {
       assets.cars = Object.fromEntries(CAR_KEYS.map((k) => {
         const c = buildCar(k);
-        const conv = (d) => ({ drive: mapC(d.drive), parked: mapC(d.parked) });
+        const conv = (d) => ({ drive: mapC(d.drive), wreck: C(d.wreck) });
         return [k, { right: conv(c.right), left: conv(c.left), w: c.w, h: c.h }];
       }));
     },
-    () => { assets.people = buildPeople().map((p) => mapObj(p, C)); },
+    () => {
+      assets.people = buildPeople().map((p) => mapObj(p, C));
+      assets.helpers = buildHelpers().map((p) => mapObj(p, C)); // kolegové ze Solidarity v modrých bundách
+    },
     () => {
       const cp = buildCheckpoint();
       const bar = buildBarrier();
@@ -74,6 +77,13 @@ export function assetTasks(assets) {
 }
 
 // ── Grafika konkrétního levelu ───────────────────────────────────────────────
+/** Nápis vyrytý do hlíny: tmavá rýha a světlá písmena (velkými, písmo nemá malá). */
+function engrave(layer, { text, col, row }) {
+  const x = col * TILE + 2, y = row * TILE - 1;
+  drawText(layer, text, x + 1, y + 1, '#3e2614');
+  drawText(layer, text, x, y, '#f2dcae');
+}
+
 const DECOR_BUILDERS = {
   cone: buildCone, roadSign: buildRoadSign, lamp: buildLamp, bush: () => buildBush(3), fence: buildFence, tree: () => buildTree(7),
 };
@@ -107,8 +117,13 @@ export function buildLevelGraphics(parsed) {
       layer.blit(pallet, x, y);
     }
   }
+  if (parsed.groundText) engrave(layer, parsed.groundText);
+  const { chimney, ...layers } = buildBackdrop(parsed.sections, parsed.width);
   return {
     tiles: C(layer),
-    backdrop: mapObj(buildBackdrop(parsed.sections, parsed.width), (v) => (Array.isArray(v) ? mapC(v) : C(v))),
+    backdrop: {
+      ...mapObj(layers, (v) => (Array.isArray(v) ? mapC(v) : C(v))),
+      chimney: chimney && { x: chimney.x, y: chimney.y, green: C(chimney.green), blue: C(chimney.blue) },
+    },
   };
 }

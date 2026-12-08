@@ -28,6 +28,30 @@ export class Particles {
     }
   }
 
+  /** Obláček pod nohama při dvojskoku (rozletí se do stran). */
+  puff(x, y, n = 8) {
+    for (let i = 0; i < n; i++) {
+      const side = i % 2 ? 1 : -1;
+      this.add({
+        x: x + side * 2, y, vx: side * (40 + Math.random() * 50), vy: 10 + Math.random() * 25,
+        life: 0.25 + Math.random() * 0.15, color: i % 3 ? '#ffffff' : '#c8d6ff', size: 2 + (i % 2), drag: 4,
+      });
+    }
+  }
+
+  /** Plechy, sklo a šroubky z rozbitého auta. img = obrázek pro část střepů (blesk, šroubek…). */
+  debris(x, y, img, n = 12) {
+    const colors = ['#c8d0da', '#8a939c', '#3a3a44', '#e8f8ff'];
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6;
+      const v = 90 + Math.random() * 120;
+      this.add({
+        x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.6 + Math.random() * 0.4,
+        color: colors[i % colors.length], size: 2, gravity: 600, drag: 0.5, img: i % 4 === 0 ? img : undefined,
+      });
+    }
+  }
+
   confetti(x, y, n = 40, spread = 200) {
     const colors = ['#ff4f6a', '#ffd547', '#4fc8ff', '#7dff9a', '#ffffff', '#c8202c', '#ff8a1a'];
     for (let i = 0; i < n; i++) {

@@ -2,6 +2,7 @@
 // Kreslí se zepředu podle parametrů, takže se dají snadno přidat další.
 import { PixelBuffer, mix } from '../engine/pixels.js';
 import { drawText, TINY } from '../engine/font.js';
+import { JACKET } from './palette.js';
 
 export const PERSON_W = 16;
 export const PERSON_H = 28;
@@ -59,6 +60,11 @@ function drawPerson(p, pose) {
     b.set(7, y0 + 8, '#ffffff');
   }
   if (p.print) drawText(b, 'K', 6, y0 + 10, '#ffffff', TINY);
+  if (p.jacket) {
+    // zip a límec modré bundy
+    b.vline(8, y0 + 9, y0 + 15, JACKET.zip);
+    b.hline(5, 10, y0 + 8, JACKET.light);
+  }
 
   // ruce
   const up = pose === 'cheer' || pose === 'cheer2';
@@ -133,4 +139,11 @@ export function buildPerson(p) {
 
 export function buildPeople() {
   return PEOPLE.map(buildPerson);
+}
+
+/** Kolegové ze Solidarity: stejní lidé, ale v modré bundě jako Povšík. */
+export function buildHelpers() {
+  return PEOPLE.map((p) => buildPerson({
+    ...p, top: JACKET.main, jacket: true, vest: false, overalls: false, tie: null, print: null,
+  }));
 }

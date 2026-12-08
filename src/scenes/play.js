@@ -5,7 +5,7 @@ import { Particles } from '../engine/particles.js';
 import { Camera } from '../engine/camera.js';
 import { Menu } from '../engine/menu.js';
 import { TOUCH_ZONES } from '../engine/input.js';
-import { HILLS_FACTOR, FAR_FACTOR, NEAR_FACTOR, CLOUD_FACTOR } from '../art/backdrops.js';
+import { HILLS_FACTOR, FAR_FACTOR, NEAR_FACTOR, CLOUD_FACTOR, drawChimneyGlow } from '../art/backdrops.js';
 import { TILE_CRATE, TILE_TIRES, TILE_CONVEYOR_R, TILE_CONVEYOR_L } from '../levels/legend.js';
 import { Hero } from '../entities/hero.js';
 import { Car } from '../entities/car.js';
@@ -98,18 +98,9 @@ export class PlayScene {
   }
 
   // ── API pro entity ────────────────────────────────────────────────────────
+  /** Pohyblivé plošiny, na kterých se dá stát (zvedací plošiny). */
   get platforms() {
-    const list = [...this.lifts];
-    for (const c of this.cars) if (c.parked) list.push(c.platform);
-    return list;
-  }
-
-  carPlatforms() {
-    return [];
-  }
-
-  platformBelow() {
-    return false;
+    return this.lifts;
   }
 
   collectCoin(x, y, fromCrate = false) {
@@ -138,9 +129,11 @@ export class PlayScene {
     this.audio.sfx('crate');
     if (crate.content === 'coin') this.pops.push(new CoinPop(tx * TILE + 1, ty * TILE - 14));
     else this.powerups.push(new Powerup(crate.content, tx, ty));
-    // auto stojící na bedně se zaparkuje
+    // auto stojící na bedně odletí
     for (const c of this.cars) {
-      if (!c.parked && Math.abs(c.y + c.h - ty * TILE) < 3 && c.x < (tx + 1) * TILE && c.x + c.w > tx * TILE) c.park(this);
+      if (!c.wrecked && Math.abs(c.y + c.h - ty * TILE) < 3 && c.x < (tx + 1) * TILE && c.x + c.w > tx * TILE) {
+        c.smash(this, Math.sign(c.x + c.w / 2 - (tx * TILE + TILE / 2)) || 1);
+      }
     }
   }
 
@@ -236,29 +229,23 @@ export class PlayScene {
     this.particles.update(dt);
   }
 
+  /** Skok shora nebo Baterka auto zničí, jinak Povšíka auto srazí. */
   carInteractions() {
     const hero = this.hero;
+    if (this.state !== 'play') return;
     for (const car of this.cars) {
-      if (!car.active) continue;
-      if (!car.parked) {
-        // jedoucí auto narazí do zaparkovaného → otočí se
-        for (const other of this.cars) {
-          if (other !== car && other.parked && overlaps(car, other)) {
-            car.x = car.px;
-            car.turn();
-          }
-        }
-      }
-      if (car.parked || this.state !== 'play' || !overlaps(hero, car)) continue;
+      if (!car.active || car.wrecked || !overlaps(hero, car)) continue;
+      const away = Math.sign(car.x + car.w / 2 - hero.cx) || hero.facing;
       const prevBottom = hero.py + hero.h;
       if (hero.battery > 0) {
-        car.park(this);
+        car.smash(this, away);
       } else if (hero.vy > 0 && prevBottom <= car.y + 8) {
-        car.park(this);
+        car.smash(this, away);
         const held = this.input.down('jump');
         hero.vy = -(held ? PHYS.stompBounceHeld : PHYS.stompBounce);
         hero.jumping = held;
         hero.onGround = false;
+        hero.airJumps = PHYS.airJumps; // po zničení auta jde znovu dvojskok
         hero.y = car.y - hero.h;
       } else {
         hero.hurt(this, car.x + car.w / 2);
@@ -364,6 +351,8 @@ export class PlayScene {
       ctx.fillRect(0, 0, r.viewW, r.viewH);
       ctx.restore();
     }
+    // komín svítí vlastním světlem → až po tónování západu slunce
+    drawChimneyGlow(r, b, camX, this.finale ? this.finale.chimneyBlue : 0, this.t);
   }
 
   drawAnimatedTiles(r) {
@@ -390,7 +379,6 @@ export class PlayScene {
     const a = this.assets;
     // penízky
     const bump = this.hudBump > 0 ? Math.sin((this.hudBump / 0.25) * Math.PI) * 2 : 0;
-    r.rect(4, 4, 72, 20, '#0e0a14', 0.45);
     r.image(a.coin[0], 7, 7 - bump);
     const all = this.coinsCollected >= COINS_PER_LEVEL;
     r.text(`${this.coinsCollected}/${COINS_PER_LEVEL}`, 25, 5 - bump, all ? '#7dff9a' : '#ffd547');
@@ -400,9 +388,11 @@ export class PlayScene {
     let px = 118;
     const h = this.hero;
     const show = (img, frac) => {
-      r.rect(px - 1, 5, 18, 18, '#0e0a14', 0.45);
       r.image(img, px + 1, 7);
-      if (frac !== undefined) r.rect(px, 22, Math.round(16 * Math.max(0, frac)), 2, '#7dff9a');
+      if (frac !== undefined) {
+        r.rect(px, 22, 16, 3, '#0e0a14');
+        r.rect(px + 1, 23, Math.round(14 * Math.max(0, frac)), 1, '#7dff9a');
+      }
       px += 21;
     };
     if (h.battery > 0) show(a.powerups.battery, h.battery / 8);

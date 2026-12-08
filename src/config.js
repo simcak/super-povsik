@@ -32,6 +32,8 @@ export const PHYS = {
   turnAccel: 1900,
   jumpVel: 430,
   jumpCut: 0.5, // pustíš skok dřív = nižší skok
+  airJumps: 1, // dvojskok: kolikrát jde skočit ve vzduchu
+  doubleJumpVel: 390,
   coyoteTime: 0.1,
   jumpBuffer: 0.12,
   stompBounce: 250,
@@ -44,7 +46,7 @@ export const PHYS = {
 
 // Vylepšení (hodnoty Povšíka v automobilovém kabátě)
 export const POWERUPS = {
-  battery: { duration: 8 }, // Nabito! rychlost + auta se parkují dotykem
+  battery: { duration: 8 }, // Nabito! rychlost + auta se ničí dotykem
   contract: {}, // Kolektivní smlouva – pohltí jeden zásah
   solidarity: { duration: 10, magnetRadius: 110 }, // kolegové přitahují penízky
 };

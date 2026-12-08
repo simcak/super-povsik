@@ -1,7 +1,8 @@
-// Rekvizity v levelu: píchačky (checkpoint), vrátnice se závorou (cíl), pneumatiky,
+// Rekvizity v levelu: píchačky (checkpoint), 8. brána se závorou (cíl), pneumatiky,
 // montážní pás, zvedací plošina, nosník, palety a dekorace.
 import { PixelBuffer, mix, rng } from '../engine/pixels.js';
 import { drawText, textWidth, FONT, TINY } from '../engine/font.js';
+import { KOVO_BLUE } from './palette.js';
 
 const OUT = '#16131a';
 
@@ -43,14 +44,16 @@ export function buildCheckpoint() {
   return { off: timeClock('off'), punch: timeClock('punch'), on: timeClock('on') };
 }
 
-// ── Vrátnice a závora (cíl levelu) ──────────────────────────────────────────
+// ── 8. brána se závorou (cíl levelu) ────────────────────────────────────────
+export const GATE_LABEL = '8. BRÁNA';
+
 export function buildGatehouse() {
   const W = 56, H = 64;
   const b = new PixelBuffer(W, H);
   // cedule
-  b.fillRect(1, 0, 54, 12, '#1f3f8a');
-  b.hline(1, 54, 0, '#4d74c8');
-  drawText(b, 'VRÁTNICE', Math.round((56 - textWidth('VRÁTNICE')) / 2), 0, '#ffffff', FONT);
+  b.fillRect(1, 0, 54, 12, KOVO_BLUE.main);
+  b.hline(1, 54, 0, KOVO_BLUE.light);
+  drawText(b, GATE_LABEL, Math.round((56 - textWidth(GATE_LABEL)) / 2), 0, '#ffffff', FONT);
   // budka
   b.fillRect(2, 14, 52, 50, '#e8dcc0');
   b.fillRect(0, 12, 56, 3, '#5a5f6a');
@@ -211,7 +214,10 @@ export function buildRoadSign() {
   b.fillRect(5, 5, 16, 9, '#d8303a');
   drawText(b, 'D10', 7, 7, '#ffffff', TINY);
   drawText(b, 'MLADÁ', 26, 2, '#ffffff', FONT);
-  drawText(b, '42', 64, 2, '#ffe24a', FONT);
+  // šipka doprava (tudy do Boleslavi)
+  const ax = 63, ay = 8;
+  b.fillRect(ax, ay - 1, 7, 3, '#ffe24a');
+  for (let i = 0; i < 5; i++) b.vline(ax + 7 + i, ay - (4 - i), ay + (4 - i), '#ffe24a');
   drawText(b, 'BOLESLAV', Math.round((W - textWidth('BOLESLAV')) / 2), 15, '#ffffff', FONT);
   return b.outline(OUT);
 }
@@ -269,12 +275,12 @@ export function buildTree(seed = 7) {
   return b.outline(OUT);
 }
 
-/** Pódium z palet – na něm Povšík ve finále rozhazuje penízky. */
+/** Transparent nad pódiem z palet – na něm Povšík ve finále rozhazuje penízky. */
 export function buildStageBanner() {
   const W = 70, H = 14;
   const b = new PixelBuffer(W, H);
-  b.fillRect(0, 0, W, H, '#c8202c');
-  b.hline(0, W - 1, 0, '#ff6a6a');
+  b.fillRect(0, 0, W, H, KOVO_BLUE.main);
+  b.hline(0, W - 1, 0, KOVO_BLUE.light);
   drawText(b, 'KOVO MB', Math.round((W - textWidth('KOVO MB')) / 2), 1, '#ffffff', FONT);
   return b.outline(OUT);
 }

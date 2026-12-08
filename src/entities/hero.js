@@ -23,6 +23,8 @@ export class Hero {
     this.coyote = 0;
     this.jumpBuffer = 0;
     this.jumping = false;
+    this.airJumps = PHYS.airJumps; // zbývající skoky ve vzduchu (dvojskok)
+    this.doubleJumpT = 0; // jak dlouho ještě ukazovat pózu dvojskoku
     this.hearts = MAX_HEARTS;
     this.invuln = 0;
     this.hurtT = 0;
@@ -66,6 +68,7 @@ export class Hero {
     this.jumpBuffer = jumpPressed || this.autoJump ? PHYS.jumpBuffer : Math.max(0, this.jumpBuffer - dt);
     this.autoJump = false;
     this.coyote = this.onGround ? PHYS.coyoteTime : Math.max(0, this.coyote - dt);
+    if (this.onGround) this.airJumps = PHYS.airJumps;
     if (this.jumpBuffer > 0 && this.coyote > 0) {
       this.vy = -PHYS.jumpVel;
       this.jumpBuffer = 0;
@@ -75,6 +78,15 @@ export class Hero {
       this.platform = null;
       world.audio.sfx('jump');
       world.particles.dust(this.cx, this.bottom, 3);
+    } else if (jumpPressed && this.airJumps > 0 && this.hurtT <= 0) {
+      // dvojskok: ještě jednou se odrazit ve vzduchu
+      this.airJumps--;
+      this.vy = -PHYS.doubleJumpVel;
+      this.jumpBuffer = 0;
+      this.jumping = true;
+      this.doubleJumpT = 0.28;
+      world.audio.sfx('jump2');
+      world.particles.puff(this.cx, this.bottom);
     }
     if (this.jumping && !jumpHeld && this.vy < 0) {
       this.vy *= PHYS.jumpCut;
@@ -121,6 +133,7 @@ export class Hero {
         this.vy = -PHYS.trampolineVel;
         this.onGround = false;
         this.jumping = false;
+        this.airJumps = PHYS.airJumps;
         world.bounceTires(info.groundTx, info.groundTy);
       }
     }
@@ -130,6 +143,7 @@ export class Hero {
     if (this.invuln > 0) this.invuln -= dt;
     if (this.hurtT > 0) this.hurtT -= dt;
     if (this.landT > 0) this.landT -= dt;
+    if (this.doubleJumpT > 0) this.doubleJumpT -= dt;
     if (this.battery > 0) {
       this.battery -= dt;
       if (Math.random() < 0.35) world.particles.add({
@@ -155,6 +169,7 @@ export class Hero {
     let next;
     if (this.pose) next = this.pose;
     else if (this.hurtT > 0) next = 'hurt';
+    else if (!this.onGround && this.doubleJumpT > 0) next = 'spin';
     else if (!this.onGround) next = this.vy < 0 ? 'jump' : 'fall';
     else if (this.landT > 0) next = 'land';
     else if (Math.abs(this.vx) > 8) next = 'run';

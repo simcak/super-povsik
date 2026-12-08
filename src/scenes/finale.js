@@ -35,6 +35,7 @@ class CoinsCrowdFinale {
     this.toThrow = world.coinsCollected;
     this.nextThrow = 0;
     this.saved = false;
+    this.chimneyBlue = 0; // komín v pozadí: 0 zelený … 1 modrý (rozsvítí se při rozhazování)
     this.menu = new Menu([
       { id: 'again', label: TEXTS.again },
       { id: 'next', label: TEXTS.next },
@@ -72,6 +73,7 @@ class CoinsCrowdFinale {
   update(dt) {
     const w = this.w, hero = w.hero;
     this.t += dt;
+    if (this.state === 'throw' || this.state === 'celebrate') this.chimneyBlue = Math.min(1, this.chimneyBlue + dt * 2.5);
     if (this.state === 'walk') {
       const dx = this.stageX - hero.cx;
       const onStage = hero.onGround && hero.bottom <= this.stageTop + 1;
@@ -157,7 +159,7 @@ class CoinsCrowdFinale {
       const k = Math.min(1, this.t / 0.5);
       const y = Math.round(-40 + k * 70);
       r.rect(0, y - 8, W, 96, '#0e0a14', 0.55 * k);
-      r.text(TEXTS.mandate, W / 2, y, '#ffd547', { align: 'center', scale: 2 });
+      r.text(TEXTS.thanks, W / 2, y, '#ffd547', { align: 'center', scale: 2 });
       const all = this.toThrow >= COINS_PER_LEVEL;
       if (this.t > 0.7) {
         const m = Math.floor(this.w.time / 60), s = String(Math.floor(this.w.time % 60)).padStart(2, '0');

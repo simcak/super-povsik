@@ -115,6 +115,34 @@ export class Renderer {
     ctx.drawImage(img, sx, 0, sw, img.height, this.snap(sx - ox), this.snap(y), sw, img.height);
   }
 
+  /**
+   * Obrázek jen tam, kde je vrstva `cover` průhledná – tedy „za“ ní, i když se kreslí až po ní.
+   * (coverX, coverY) = kde na obrazovce leží levý horní roh vrstvy. Používá se pro světla v pozadí,
+   * která nemá zabarvit západ slunce.
+   */
+  imageBehind(img, x, y, cover, coverX, coverY, alpha = 1) {
+    const sx = Math.round(x), sy = Math.round(y);
+    if (alpha <= 0 || sx > this.viewW || sy > this.viewH || sx + img.width < 0 || sy + img.height < 0) return;
+    if (!this.scratch) this.scratch = document.createElement('canvas');
+    const c = this.scratch;
+    if (c.width < img.width || c.height < img.height) {
+      c.width = Math.max(c.width, img.width);
+      c.height = Math.max(c.height, img.height);
+    }
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = 'destination-out';
+    g.drawImage(cover, Math.round(coverX) - sx, Math.round(coverY) - sy);
+    g.globalCompositeOperation = 'source-over';
+    const { ctx } = this;
+    ctx.globalAlpha = Math.min(1, alpha);
+    ctx.drawImage(c, 0, 0, img.width, img.height, this.snap(x), this.snap(y), img.width, img.height);
+    ctx.globalAlpha = 1;
+  }
+
   /** Opakující se vrstva (kopce). */
   tiled(img, ox, y = 0) {
     const w = img.width;
@@ -135,7 +163,7 @@ export class Renderer {
 
   /** Text (vlastní pixelové písmo) – výsledky se ukládají do mezipaměti. */
   textCanvas(str, color = '#fff', { outline = '#1a1220', shadow = true, font = FONT } = {}) {
-    const key = `${str}|${color}|${outline}|${shadow}|${font === FONT ? 'b' : 't'}`;
+    const key = `${str}|${color}|${outline}|${shadow}|${font.height}`;
     let c = this.textCache.get(key);
     if (c) return c;
     const pad = outline ? 2 : 0;

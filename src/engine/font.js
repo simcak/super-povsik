@@ -1,5 +1,6 @@
 // Vlastní pixelové písmo s českou diakritikou (velká písmena; malá se převedou).
-// FONT = 5×7 (+3 řádky nahoře pro háčky a čárky), TINY = 3×5 pro nápisy na autech.
+// FONT = 5×7 (+3 řádky nahoře pro háčky a čárky), TINY = 3×5 drobné nápisy,
+// HANZI = 9×9 čínské znaky na autech konkurence.
 
 const G = (s) => s.trim().split(/\s+/);
 
@@ -64,6 +65,7 @@ const BIG = {
   '…': G('..... ..... ..... ..... ..... ..... #.#.#'),
   '→': G('..... ..#.. ...#. ##### ...#. ..#.. .....'),
   '←': G('..... ..#.. .#... ##### .#... ..#.. .....'),
+  '↑': G('..#.. .###. #.#.# ..#.. ..#.. ..#.. ..#..'),
 };
 
 const TINY_GLYPHS = {
@@ -97,8 +99,23 @@ const MARKS = {
   ring: (c) => [[c, -3], [c - 1, -2], [c + 1, -2], [c, -1]],
 };
 
+// Čínské znaky 9×9 pro nápisy na autech čínské konkurence (jen ty, které hra používá).
+// Nový znak: nakresli ho sem do mřížky 9×9 a zkontroluj náhled (node tools/sprite-preview.mjs cars).
+const HANZI_GLYPHS = {
+  电: G('....#.... .#######. .#..#..#. .#######. .#..#..#. .#######. ....#.... ....#...# .....####'), // diàn – elektřina
+  车: G('.#######. ...#..... ..#...... .#######. ....#.... ....#.... ######### ....#.... ....#....'), // chē – auto
+  出: G('....#.... .#..#..#. .#..#..#. .#######. ....#.... #...#...# #...#...# #...#...# #########'), // chū – ven
+  口: G('......... .#######. .#.....#. .#.....#. .#.....#. .#.....#. .#.....#. .#######. .........'), // kǒu – ústa
+  一: G('......... ......... ......... ......... ######### ......... ......... ......... .........'), // yī – jedna
+  万: G('######### ...#..... ...#####. ...#...#. ..#....#. ..#....#. .#.....#. .#.....#. #....##..'), // wàn – deset tisíc
+  元: G('......... .#######. ......... ######### ..#..#... ..#..#... .#...#... .#...#..# #.....###'), // yuán – jüan
+  快: G('.#...#... .#..####. .##..#.#. ##...#.#. .#.###### .#...#... .#..#.#.. .#.#...#. .#.#....#'), // kuài – rychlý
+  充: G('....#.... ######### ...#..... ..#...#.. .#######. ..#..#... ..#..#... .#...#..# #.....###'), // chōng – nabít
+};
+
 export const FONT = { glyphs: BIG, height: 7, top: 3, spacing: 1, space: 3, accents: true };
 export const TINY = { glyphs: TINY_GLYPHS, height: 5, top: 0, spacing: 1, space: 2, accents: false };
+export const HANZI = { glyphs: HANZI_GLYPHS, height: 9, top: 0, spacing: 1, space: 4, accents: false };
 
 /** Celková výška řádku (včetně místa na háčky). */
 export const lineHeight = (font = FONT) => font.top + font.height + 2;

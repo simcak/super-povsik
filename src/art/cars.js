@@ -1,10 +1,11 @@
-// Cizí auta – parodie na konkurenci. Kreslí se podle parametrů (bokorys, čelem doprava).
-// Nápis je na dveřích drobným písmem. Žádná skutečná loga.
+// Auta čínské konkurence. Kreslí se podle parametrů (bokorys, čelem doprava).
+// Na dveřích mají čitelné čínské znaky (písmo HANZI v src/engine/font.js). Žádná skutečná loga.
 import { PixelBuffer, mix } from '../engine/pixels.js';
-import { drawText, textWidth, TINY } from '../engine/font.js';
+import { drawText, textWidth, HANZI } from '../engine/font.js';
 
 /**
  * Tvar karoserie popisuje výška horní hrany v každém sloupci:
+ *  label    – nápis čínskými znaky (+ překlad v komentáři)
  *  len      – délka auta
  *  hood     – výška kapoty/kufru (řádek od shora)
  *  roof     – řádek střechy
@@ -12,28 +13,32 @@ import { drawText, textWidth, TINY } from '../engine/font.js';
  *  rearSlope/frontSlope – sklon zadního a předního skla (px)
  */
 export const CAR_TYPES = {
-  kija: {
-    label: 'KIJA', len: 36, roof: 2, hood: 8, roofFrom: 7, roofTo: 22, rearSlope: 3, frontSlope: 6,
-    body: '#d8343a', text: '#ffffff', wheelX: [8, 27],
+  ev: {
+    label: '电车', // elektroauto
+    len: 40, roof: 3, hood: 10, roofFrom: 7, roofTo: 25, rearSlope: 3, frontSlope: 7,
+    body: '#d8343a', text: '#ffe24a', wheelX: [8, 31],
   },
-  tjota: {
-    label: 'TJOTA', len: 42, roof: 3, hood: 9, roofFrom: 11, roofTo: 27, rearSlope: 5, frontSlope: 6,
-    body: '#e8ecf0', text: '#c8202c', wheelX: [9, 32], trunk: true,
+  export: {
+    label: '出口', // export
+    len: 46, roof: 3, hood: 11, roofFrom: 11, roofTo: 30, rearSlope: 5, frontSlope: 7,
+    body: '#e8ecf0', text: '#c8202c', wheelX: [9, 36],
   },
-  opl: {
-    label: 'OPL', len: 34, roof: 3, hood: 9, roofFrom: 6, roofTo: 20, rearSlope: 4, frontSlope: 6,
-    body: '#f5c51e', text: '#1d2a44', wheelX: [8, 25], stripe: '#1d2a44',
+  cheap: {
+    label: '一万元', // za deset tisíc jüanů
+    len: 42, roof: 3, hood: 10, roofFrom: 7, roofTo: 25, rearSlope: 4, frontSlope: 7,
+    body: '#f5c51e', text: '#c8202c', wheelX: [8, 33],
   },
-  bivajdi: {
-    label: 'BI-VAJ-DI', len: 52, roof: 3, hood: 9, roofFrom: 12, roofTo: 31, rearSlope: 9, frontSlope: 11,
-    body: '#2b6fe0', text: '#ffffff', wheelX: [10, 42], electric: true,
+  charger: {
+    label: '快充', // rychlonabíjení
+    len: 56, roof: 3, hood: 11, roofFrom: 13, roofTo: 35, rearSlope: 9, frontSlope: 12,
+    body: '#1f9e86', text: '#ffffff', wheelX: [11, 45],
   },
 };
 
 const DARK_OUTLINE = '#15131c';
-const H = 26; // výška obrázku auta
-const WHEEL_Y = 20; // střed kol
-const SILL = 19; // spodní hrana karoserie
+const H = 32; // výška obrázku auta
+const WHEEL_Y = 26; // střed kol
+const SILL = 25; // spodní hrana karoserie
 
 function topAt(t, x) {
   // horní hrana karoserie ve sloupci x
@@ -49,7 +54,7 @@ function topAt(t, x) {
   // kapota a kufr mírně zaoblené na koncích
   if (x <= 1 || x >= t.len - 2) return t.hood + 2;
   if (x <= 2 || x >= t.len - 3) return t.hood + 1;
-  return t.hood + (t.trunk ? 0 : 0);
+  return t.hood;
 }
 
 function wheel(b, cx, cy, frame) {
@@ -68,46 +73,56 @@ function wheel(b, cx, cy, frame) {
   b.set(cx - 2, cy - 3, '#4a4a56');
 }
 
-/** Jeden snímek auta. lights: 'normal' | 'hazard-on' | 'hazard-off'; squash = propad při zaparkování */
-function drawCar(t, frame, lights = 'normal', squash = 0, flip = false) {
+/** Svislé převrácení (vrak letí koly vzhůru). */
+function flipVertical(src) {
+  const out = new PixelBuffer(src.w, src.h);
+  for (let y = 0; y < src.h; y++) out.data.set(src.data.subarray(y * src.w * 4, (y + 1) * src.w * 4), (src.h - 1 - y) * src.w * 4);
+  return out;
+}
+
+/** Jeden snímek auta. wreck = rozbité (prasklá skla, promáčkliny, zhasnutá světla). */
+function drawCar(t, frame, { wreck = false, flip = false } = {}) {
   const b = new PixelBuffer(t.len + 2, H);
   const ox = 1;
-  const light = mix(t.body, '#ffffff', 0.45);
-  const dark = mix(t.body, '#000000', 0.35);
-  const darker = mix(t.body, '#000000', 0.55);
-  const beltY = t.hood + 1 + squash;
+  const body = wreck ? mix(t.body, '#3a3236', 0.25) : t.body;
+  const light = mix(body, '#ffffff', 0.45);
+  const dark = mix(body, '#000000', 0.35);
+  const darker = mix(body, '#000000', 0.55);
+  const beltY = t.hood + 1;
 
   for (let x = 0; x < t.len; x++) {
-    const top = topAt(t, x) + squash;
+    const top = topAt(t, x);
     for (let y = top; y <= SILL; y++) {
-      let c = t.body;
+      let c = body;
       if (y === top) c = light;
       else if (y >= SILL - 2) c = dark;
-      else if (y === beltY + 1 && x > 2 && x < t.len - 3) c = mix(t.body, '#ffffff', 0.2);
+      else if (y === beltY + 1 && x > 2 && x < t.len - 3) c = mix(body, '#ffffff', 0.2);
       b.set(ox + x, y, c);
     }
   }
-  // okna
+  // okna (u vraku tmavá a prasklá)
   for (let x = t.roofFrom - t.rearSlope + 2; x <= t.roofTo + t.frontSlope - 2; x++) {
-    const top = topAt(t, x) + squash + 1;
+    const top = topAt(t, x) + 1;
     for (let y = top; y <= beltY; y++) {
-      const glare = (x + y) % 7 === 0 || (x + y) % 7 === 1;
-      b.set(ox + x, y, glare ? '#e8f8ff' : y === top ? '#5b8fb4' : '#8fd0f0');
+      if (wreck) {
+        const crack = (x * 3 + y * 5) % 11 === 0 || (x - y * 2) % 9 === 0;
+        b.set(ox + x, y, crack ? '#dff4ff' : '#45576a');
+      } else {
+        const glare = (x + y) % 7 === 0 || (x + y) % 7 === 1;
+        b.set(ox + x, y, glare ? '#e8f8ff' : y === top ? '#5b8fb4' : '#8fd0f0');
+      }
     }
   }
   // sloupek mezi okny + dveře
   const mid = Math.round((t.roofFrom + t.roofTo) / 2);
-  b.vline(ox + mid, t.roof + squash + 1, SILL - 3, darker);
-  // pruh (OPL)
-  if (t.stripe) b.hline(ox + 2, ox + t.len - 3, SILL - 3, t.stripe);
+  b.vline(ox + mid, t.roof + 1, beltY, darker);
+  b.vline(ox + mid, SILL - 2, SILL, darker);
   // nárazníky a světla
   const bumperY = SILL - 2;
   b.fillRect(ox - 1, bumperY, 3, 2, '#3a3a44');
   b.fillRect(ox + t.len - 2, bumperY, 3, 2, '#3a3a44');
-  const front = lights === 'hazard-on' ? '#ffa020' : lights === 'hazard-off' ? '#7a6a40' : '#fff6c0';
-  const rear = lights === 'hazard-on' ? '#ffa020' : lights === 'hazard-off' ? '#6a2a2a' : '#ff3a3a';
-  b.fillRect(ox + t.len - 2, t.hood + 3 + squash, 2, 2, front);
-  b.fillRect(ox, t.hood + 3 + squash, 2, 2, rear);
+  b.fillRect(ox + t.len - 2, t.hood + 3, 2, 2, wreck ? '#6a6450' : '#fff6c0');
+  b.fillRect(ox, t.hood + 3, 2, 2, wreck ? '#5a2a2a' : '#ff3a3a');
   // podběhy kol
   for (const wx of t.wheelX) {
     for (let y = -5; y <= 0; y++) for (let x = -5; x <= 5; x++) {
@@ -122,20 +137,29 @@ function drawCar(t, frame, lights = 'normal', squash = 0, flip = false) {
     out.blit(b, 0, 0, true);
   }
   // nápis na dveřích (mezi koly)
-  const tw = textWidth(t.label, TINY);
+  const tw = textWidth(t.label, HANZI);
   const wheelMid = (t.wheelX[0] + t.wheelX[1]) / 2;
   const tx = flip ? Math.round(b.w - 1 - ox - wheelMid - tw / 2) : ox + Math.round(wheelMid - tw / 2);
-  drawText(out, t.label, tx, beltY + 1, t.text, TINY);
+  drawText(out, t.label, tx, beltY + 1, t.text, HANZI);
+  // promáčkliny vraku
+  if (wreck) {
+    for (const [dx, dy] of [[0.2, 2], [0.55, 6], [0.8, 3]]) {
+      const x = Math.round(t.len * dx), y = beltY + dy;
+      out.set(ox + x, y, darker);
+      out.set(ox + x + 1, y + 1, darker);
+      out.set(ox + x - 1, y + 1, light);
+    }
+  }
   out.outline(DARK_OUTLINE);
-  return out;
+  return wreck ? flipVertical(out) : out;
 }
 
-/** Snímky pro jedno auto: jízda (4), zaparkované se blikači (2) – zvlášť doprava a doleva. */
+/** Snímky pro jedno auto: jízda (4) a vrak (převrácený) – zvlášť doprava a doleva. */
 export function buildCar(key) {
   const t = CAR_TYPES[key];
   const set = (flip) => ({
-    drive: [0, 1, 2, 3].map((f) => drawCar(t, f, 'normal', 0, flip)),
-    parked: [drawCar(t, 0, 'hazard-on', 1, flip), drawCar(t, 0, 'hazard-off', 1, flip)],
+    drive: [0, 1, 2, 3].map((f) => drawCar(t, f, { flip })),
+    wreck: drawCar(t, 0, { wreck: true, flip }),
   });
   return { right: set(false), left: set(true), w: t.len + 2, h: H };
 }

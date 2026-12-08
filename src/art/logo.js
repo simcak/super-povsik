@@ -2,8 +2,9 @@
 import { PixelBuffer } from '../engine/pixels.js';
 import { drawText, textWidth } from '../engine/font.js';
 import { drawGear } from './items.js';
+import { KOVO_BLUE } from './palette.js';
 
-/** Logo SUPER POVŠÍK: kovová písmena, „O“ je ozubené kolo (znak KOVO). */
+/** Logo SUPER POVŠÍK: kovová písmena, „O“ je modré ozubené kolo (znak KOVO). */
 export function buildLogo() {
   const metal = (rows, top, bottom) => (y, h) => {
     const t = y / (h - 1);
@@ -42,12 +43,12 @@ export function buildLogo() {
   const cx = ox + gw / 2 - 0.5, cy = oy + gh / 2 - 0.5;
   drawGear(povsik, cx, cy, {
     teeth: 10, rOuter: 21, rRoot: 17.5, rHole: 0,
-    colors: { light: '#ffe27a', mid: '#f0a020', dark: '#a85a10', outline: '#1a1220' },
+    colors: { light: KOVO_BLUE.light, mid: KOVO_BLUE.mid, dark: KOVO_BLUE.main, outline: '#1a1220' },
   });
   // tmavý střed s „42“
   for (let y = -13; y <= 13; y++) for (let x = -13; x <= 13; x++) {
     const d = Math.hypot(x, y);
-    if (d <= 13.4) povsik.set(Math.round(cx + x), Math.round(cy + y), d > 12.2 ? '#8a4a10' : '#2a1a10');
+    if (d <= 13.4) povsik.set(Math.round(cx + x), Math.round(cy + y), d > 12.2 ? KOVO_BLUE.dark : '#0c1040');
   }
   const tiny = new PixelBuffer(12, 10);
   drawText(tiny, '42', 0, 0, '#ffffff');

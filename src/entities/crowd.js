@@ -43,7 +43,7 @@ export class Person {
   }
 }
 
-/** Kolega během Solidarity – běží vedle Povšíka a pak odběhne. */
+/** Kolega během Solidarity (v modré bundě) – běží vedle Povšíka a pak odběhne. */
 export class Helper {
   constructor(world, variant, offset) {
     this.variant = variant;
@@ -72,7 +72,7 @@ export class Helper {
   }
 
   draw(r, alpha, assets) {
-    const set = assets.people[this.variant % assets.people.length];
+    const set = assets.helpers[this.variant % assets.helpers.length];
     const img = this.moving ? (Math.floor(this.t * 10) % 2 ? set.run0 : set.run1) : set.cheer;
     const x = this.px + (this.x - this.px) * alpha;
     const y = this.py + (this.y - this.py) * alpha;

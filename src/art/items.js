@@ -1,6 +1,7 @@
 // Předměty: penízek, bedna KOVO, vylepšení, srdíčka a drobné ikony.
 import { PixelBuffer, fromRows, mix } from '../engine/pixels.js';
 import { drawText, TINY } from '../engine/font.js';
+import { KOVO_BLUE } from './palette.js';
 
 const GOLD = {
   outline: '#5a360a', dark: '#b8730f', mid: '#eea51e', light: '#ffd547', shine: '#fff4b0', emboss: '#9a5a08',
@@ -56,7 +57,7 @@ export function buildCoinFrames() {
   ];
 }
 
-// ── Bedna KOVO (náš „blok“): ocelová bedna se znakem ozubeného kola ────────────
+// ── Bedna KOVO (náš „blok“): ocelová bedna s modrým ozubeným kolem (logo KOVO) ──
 /**
  * Ozubené kolo (znak KOVO). Hrany se počítají s podvzorkováním, takže je čisté.
  * colors = { light, mid, dark, outline? }
@@ -84,17 +85,17 @@ export function buildCrateFrames() {
   const frames = [];
   for (let f = 0; f < 4; f++) {
     const b = new PixelBuffer(16, 16);
-    b.fillRect(0, 0, 16, 16, '#4a5a70');
-    b.fillRect(2, 2, 12, 12, '#6b819b');
-    b.hline(1, 14, 1, '#9fb4cb');
-    b.vline(1, 1, 14, '#8399b2');
-    b.hline(2, 13, 14, '#3a475a');
-    b.vline(14, 2, 14, '#3a475a');
-    for (const [x, y] of [[2, 2], [13, 2], [2, 13], [13, 13]]) b.set(x, y, '#d5e1ee');
+    b.fillRect(0, 0, 16, 16, '#5c636e');
+    b.fillRect(2, 2, 12, 12, '#a7afba');
+    b.hline(1, 14, 1, '#d4dae2');
+    b.vline(1, 1, 14, '#bcc4ce');
+    b.hline(2, 13, 14, '#6c7480');
+    b.vline(14, 2, 14, '#6c7480');
+    for (const [x, y] of [[2, 2], [13, 2], [2, 13], [13, 13]]) b.set(x, y, '#f0f4f8');
     const glow = [0, 0.25, 0.5, 0.25][f];
     drawGear(b, 7.5, 7.5, {
       teeth: 8, rOuter: 5.2, rRoot: 3.9, rHole: 1.6,
-      colors: { light: mix('#ffd36a', '#ffffff', glow), mid: mix('#f39a2a', '#ffd36a', glow), dark: '#b8611a', outline: '#2c3442' },
+      colors: { light: mix(KOVO_BLUE.light, '#ffffff', glow), mid: mix(KOVO_BLUE.mid, KOVO_BLUE.light, glow), dark: KOVO_BLUE.main, outline: '#10143a' },
     });
     // obrys uvnitř dlaždice
     b.hline(0, 15, 0, '#1c222c'); b.hline(0, 15, 15, '#1c222c');
@@ -190,28 +191,12 @@ export function buildHearts() {
   };
 }
 
-export function buildParkingSign() {
-  const b = fromRows([
-    'OOOOOOOOO',
-    'ObbbbbbbO',
-    'ObwwwwbbO',
-    'ObwbbbwbO',
-    'ObwwwwbbO',
-    'ObwbbbbbO',
-    'ObwbbbbbO',
-    'ObbbbbbbO',
-    'OOOOOOOOO',
-  ], { O: '#0d1f40', b: '#1f5fd0', w: '#ffffff' });
-  return b;
-}
-
+/** Tlačítka v HUD: jen symbol s tmavým obrysem, pozadí je úplně průhledné. */
 export function buildIcons() {
   const box = (draw) => {
     const b = new PixelBuffer(16, 16);
-    b.fillRect(1, 1, 14, 14, '#2a2238');
-    b.hline(2, 13, 1, '#4b3f62');
     draw(b);
-    b.outline('#0e0a14');
+    b.outline('#0e0a14', true);
     return b;
   };
   const pause = box((b) => { b.fillRect(5, 4, 2, 8, '#ffffff'); b.fillRect(9, 4, 2, 8, '#ffffff'); });
@@ -230,7 +215,7 @@ export function buildIcons() {
   return { pause, soundOn, soundOff };
 }
 
-/** Dotyková tlačítka (kruh se symbolem). */
+/** Dotyková tlačítka: kroužek a symbol s tmavým obrysem, uvnitř úplně průhledné. */
 export function buildTouchButtons() {
   const circle = (r, draw) => {
     const S = r * 2 + 4;
@@ -238,20 +223,20 @@ export function buildTouchButtons() {
     const c = (S - 1) / 2;
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
       const d = Math.hypot(x - c, y - c);
-      if (d <= r) b.set(x, y, d > r - 1.5 ? '#ffffffdd' : '#0e0a1470');
+      if (d <= r && d > r - 1.5) b.set(x, y, '#ffffff');
     }
     draw(b, Math.round(c));
-    return b;
+    return b.outline('#0e0a14');
   };
   const arrow = (dir) => (b, c) => {
-    for (let i = 0; i < 6; i++) b.vline(c + dir * (3 - i), c - i, c + i, '#ffffffee');
+    for (let i = 0; i < 6; i++) b.vline(c + dir * (3 - i), c - i, c + i, '#ffffff');
   };
   return {
     left: circle(17, arrow(-1)),
     right: circle(17, arrow(1)),
     jump: circle(22, (b, c) => {
-      for (let i = 0; i < 7; i++) b.hline(c - i, c + i, c - 5 + i, '#ffffffee');
-      b.fillRect(c - 3, c + 2, 7, 5, '#ffffffee');
+      for (let i = 0; i < 7; i++) b.hline(c - i, c + i, c - 5 + i, '#ffffff');
+      b.fillRect(c - 3, c + 2, 7, 5, '#ffffff');
     }),
   };
 }

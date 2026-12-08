@@ -1,5 +1,5 @@
 // Titulní obrazovka: logo, portrét Povšíka a pomalu ubíhající Mladá Boleslav.
-import { HILLS_FACTOR, FAR_FACTOR, NEAR_FACTOR } from '../art/backdrops.js';
+import { HILLS_FACTOR, FAR_FACTOR, NEAR_FACTOR, drawChimneyGlow } from '../art/backdrops.js';
 import { HERO_H } from '../art/hero.js';
 import { TEXTS } from '../texts.js';
 
@@ -39,6 +39,7 @@ export class TitleScene {
     r.tiled(b.hills, cam * HILLS_FACTOR, 0);
     r.layer(b.far, cam * FAR_FACTOR, 0);
     r.layer(b.near, cam * NEAR_FACTOR, 0);
+    drawChimneyGlow(r, b, cam, 0, this.t);
     r.layer(this.gfx.tiles, cam, -2);
     r.rect(0, 0, W, H, '#0d0b10', 0.3);
     r.rect(0, 0, W, 116, '#0d0b10', 0.25);

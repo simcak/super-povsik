@@ -2,7 +2,7 @@
 
 Krátká retro plošinovka. Super Povšík běží časem pozpátku: ze současnosti přes 90. léta
 a ještěrku ve Škodovce až na vojnu. Cestou sbírá **42 penízků** a v cíli je rozhodí lidem,
-kteří na něj čekají. Auta konkurence nikdo neničí, Povšík je skokem jen zaparkuje.
+kteří na něj čekají. Auta čínské konkurence skokem shora zničí, spadnou dolů z obrazovky.
 
 **Hrát:** otevři stránku hry (GitHub Pages) na počítači nebo na telefonu (na šířku).
 
@@ -10,14 +10,14 @@ kteří na něj čekají. Auta konkurence nikdo neničí, Povšík je skokem jen
 | | Počítač | Telefon |
 |---|---|---|
 | Běh | ← → (nebo A, D) | levá část obrazovky: šipky |
-| Skok | mezerník (nebo ↑, W) | pravá polovina obrazovky |
+| Skok | mezerník nebo ↑ (i W); ve vzduchu ještě jednou = dvojskok | pravá polovina obrazovky (2× = dvojskok) |
 | Pauza | Esc nebo P | tlačítko vpravo nahoře |
 | Zvuk | M | tlačítko vpravo nahoře |
 
 Na telefonu jde hra přidat na plochu („Přidat na plochu“). Pak se hraje přes celou obrazovku.
 
 ## Levely
-1. **2026 · Mladá Boleslav**: Praha (AFI City Tower) → dálnice D10 → Mladá Boleslav → závod → Odbory KOVO
+1. **2026 · Prezident Odbory KOVO**: Praha (AFI City Tower, 42 Prague) → dálnice D10 → Mladá Boleslav → závod Škoda → 8. brána → Odbory KOVO
 2. **90. léta · Mikrovlnky pro všechny**: připravujeme
 3. **1977 · Ještěrka**: připravujeme (speciální jízda)
 4. **Vojna**: připravujeme
@@ -53,4 +53,4 @@ npm test
 
 ## Poznámky
 - Všechna grafika, hudba a zvuky jsou vlastní a generované kódem. Žádné cizí soubory ani knihovny.
-- Značky aut jsou parodie (OPL, KIJA, TJOTA, BI-VAJ-DI). Ostatní nápisy jsou jen pixelová pocta, ne loga.
+- Auta čínské konkurence nesou čínské nápisy, ne značky: 电车 (elektroauto), 出口 (export), 一万元 (za 10 000 jüanů), 快充 (rychlonabíjení). Ostatní nápisy jsou jen pixelová pocta, ne loga.

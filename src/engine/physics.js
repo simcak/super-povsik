@@ -75,9 +75,17 @@ export function moveAndCollide(body, map, dt, { platforms = [], cornerCorrection
   const right = Math.floor((body.x + body.w - EPS) / TILE);
 
   if (body.vy >= 0) {
+    // Pohyblivá plošina má přednost před zemí ve stejné výšce (nebo níž): zvedací plošina
+    // stojí dole v úrovni země a musí postavu vzít s sebou, až se rozjede.
+    let platform = null;
+    for (const p of platforms) {
+      if (body.x + body.w > p.x + 1 && body.x < p.x + p.w - 1 && prevBottom <= p.y + 0.5 + Math.abs(p.dy || 0) && body.y + body.h >= p.y) {
+        if (!platform || p.y < platform.y) platform = p;
+      }
+    }
     const ty = Math.floor((body.y + body.h - EPS) / TILE);
     const tileTop = ty * TILE;
-    for (let tx = left; tx <= right; tx++) {
+    for (let tx = left; tx <= right && !(platform && platform.y <= tileTop + 0.5); tx++) {
       const hitSolid = map.solid(tx, ty) && map.at(tx, ty) !== -1;
       const hitOneWay = map.oneWay(tx, ty) && prevBottom <= tileTop + 0.5;
       if (hitSolid || hitOneWay) {
@@ -96,16 +104,11 @@ export function moveAndCollide(body, map, dt, { platforms = [], cornerCorrection
         break;
       }
     }
-    if (!info.down) {
-      for (const p of platforms) {
-        if (body.x + body.w > p.x + 1 && body.x < p.x + p.w - 1 && prevBottom <= p.y + 0.5 + Math.abs(p.dy || 0) && body.y + body.h >= p.y) {
-          body.y = p.y - body.h;
-          body.vy = 0;
-          info.down = true;
-          info.platform = p;
-          break;
-        }
-      }
+    if (!info.down && platform) {
+      body.y = platform.y - body.h;
+      body.vy = 0;
+      info.down = true;
+      info.platform = platform;
     }
   } else {
     const ty = Math.floor((body.y + EPS) / TILE);

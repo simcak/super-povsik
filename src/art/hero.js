@@ -2,19 +2,20 @@
 // se kreslí podle úhlů (stupně, 0 = svisle dolů, + = dopředu ve směru pohledu).
 // Postava se kreslí otočená doprava; doleva ji zrcadlí renderer.
 import { PixelBuffer } from '../engine/pixels.js';
+import { JACKET } from './palette.js';
 
 export const HERO_W = 24;
 export const HERO_H = 38;
 
-// ── Éra 2026: zlaté vlnité vlasy, bílý vous, béžové sako, černá košile ──────────
+// ── Éra 2026: zlaté vlnité vlasy, bílý vous, modrá bunda, černá košile ─────────
 const PAL_2026 = {
   O: '#2a1a14', // obrys
   D: '#8a5422', d: '#b8762e', h: '#e2a845', H: '#f5d27e', L: '#fff1c2', // vlasy
   s: '#f3b58c', S: '#d68b62', t: '#a8613f', // pleť
   e: '#2a1a14', m: '#8e3b2f', n: '#ffffff', // oči, ústa, zuby
   w: '#f7f4ee', g: '#d2cabe', G: '#a69d90', // vous
-  J: '#efe0bd', j: '#d9bf92', k: '#b4966a', K: '#8b7151', // sako
-  b: '#1e1e26', B: '#3b3b4a', y: '#c9a24a', // košile, knoflík
+  J: JACKET.light, j: JACKET.main, k: JACKET.shade, K: JACKET.deep, z: JACKET.zip, // modrá bunda
+  b: '#1e1e26', B: '#3b3b4a', // košile
   p: '#2e3446', P: '#465069', q: '#1f2330', // kalhoty
   f: '#5b3824', F: '#7d5034', // boty
 };
@@ -50,7 +51,7 @@ const HEAD_VARIANTS_2026 = {
   hurt: { 10: 'ODHhdhHdStDsssDtssShdO', 14: 'ODHhdhHdgwwmmmmwwgO...', 15: 'ODHhdhHdggwwwwwgwgO...' },
 };
 
-// Trup 14×11 (sako s klopami, černá košile s rozepnutým límcem, knoflík).
+// Trup 14×11 (modrá bunda s límcem, pod ní černá košile, dole zip).
 const TORSO_2026 = [
   '..OOOOOOOOOO..',
   '.OkjjjjjJbbJO.',
@@ -60,8 +61,8 @@ const TORSO_2026 = [
   'OkjjjjjjjJbBjO',
   'OkkjjjjjjjJbjO',
   'OkkjjjjjjjJbjO',
-  'OKkjjjjjjjjyjO',
-  'OKkkjjjjjjjjkO',
+  'OKkjjjjjjjjzjO',
+  'OKkkjjjjjjjzkO',
   'OOOOOOOOOOOOOO',
 ];
 
@@ -171,6 +172,10 @@ export const POSES = {
   ],
   fall: [
     { bob: 0, legF: [25, 35], legB: [-20, 30], armF: [120, 25], armB: [-115, -25] },
+  ],
+  // dvojskok: kolena přitažená, ruce do stran
+  spin: [
+    { bob: 0, legF: [80, 110], legB: [55, 100], armF: [95, 20], armB: [-100, -20], head: 'happy' },
   ],
   land: [
     { bob: 3, legF: [30, 70], legB: [-25, 60], armF: [50, 30], armB: [-50, -20], grounded: true },

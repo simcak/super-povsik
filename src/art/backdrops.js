@@ -3,6 +3,7 @@
 import { PixelBuffer, mix, rng, parseColor } from '../engine/pixels.js';
 import { drawText, textWidth, FONT, TINY } from '../engine/font.js';
 import { VIEW_W_MAX, VIEW_W_NOMINAL } from '../config.js';
+import { JACKET, KOVO_BLUE } from './palette.js';
 
 const H = 270;
 export const FAR_FACTOR = 0.25;
@@ -133,13 +134,15 @@ function afiTower(b, x, base) {
   b.vline(tx, ty, base - 1, '#a8c8e6');
   b.vline(tx + tw - 1, ty, base - 1, '#4a74a0');
   b.fillRect(tx - 2, ty - 4, tw + 4, 5, '#e6eef5');
-  // logo 42 (42 Prague) – černý panel s velkou dvojnásobnou „42“
-  b.fillRect(tx + 11, ty - 26, 28, 20, '#101014');
+  // logo 42 Prague – černý panel s velkou dvojnásobnou „42“ a nápisem PRAGUE
+  const panelW = 44, panelH = 30, panelX = tx + Math.round((tw - panelW) / 2), panelY = ty - 4 - panelH;
+  b.fillRect(panelX, panelY, panelW, panelH, '#101014');
   const big = new PixelBuffer(12, 10);
   drawText(big, '42', 0, 0, '#ffffff', FONT);
-  for (let y = 0; y < 10; y++) for (let xx = 0; xx < 12; xx++) {
-    if (big.alpha(xx, y)) b.fillRect(tx + 14 + xx * 2, ty - 30 + y * 2, 2, 2, '#ffffff');
+  for (let y = 3; y < 10; y++) for (let xx = 0; xx < 12; xx++) {
+    if (big.alpha(xx, y)) b.fillRect(panelX + 11 + xx * 2, panelY + 3 + (y - 3) * 2, 2, 2, '#ffffff');
   }
+  drawText(b, 'PRAGUE', panelX + Math.round((panelW - textWidth('PRAGUE')) / 2), panelY + 17 - 3, '#ffffff', FONT);
   // jeřáb – Praha pořád staví
   const cx = x + 110;
   for (let y = base - 120; y < base; y += 4) { b.hline(cx, cx + 4, y, '#f2b21e'); b.set(cx, y + 2, '#f2b21e'); b.set(cx + 4, y + 2, '#f2b21e'); }
@@ -228,7 +231,9 @@ function townHouses(b, x, base, count, r) {
   return cx;
 }
 
-function skodaFactory(b, x, base, r) {
+const CHIMNEY_BANDS = [0, 12]; // červené pruhy na komíně (od vrcholu, výška 5 px)
+
+function skodaFactory(b, x, base, r, marks) {
   // velká hala se šedovou střechou
   const w = 240, hh = 52;
   b.fillRect(x, base - hh, w, hh, '#dfe3e7');
@@ -254,11 +259,12 @@ function skodaFactory(b, x, base, r) {
   }
   b.vline(px + 4, base - hh - 12, base - hh, '#8a939c');
   b.vline(px + tw + 7, base - hh - 12, base - hh, '#8a939c');
-  // komín
+  // komín (ve hře svítí zeleně, viz drawChimneyGlow)
   const cx = x + w + 14;
   b.fillRect(cx, base - 130, 10, 130, '#c8b8a8');
   b.vline(cx + 9, base - 130, base - 1, '#a89888');
-  for (const y of [base - 130, base - 118]) b.fillRect(cx, y, 10, 5, '#d8303a');
+  for (const y of CHIMNEY_BANDS) b.fillRect(cx, base - 130 + y, 10, 5, '#d8303a');
+  marks.chimney = { x: cx, top: base - 130, w: 10, h: 130 };
   // druhá hala
   b.fillRect(x + w + 30, base - 40, 90, 40, '#d0d6dc');
   b.fillRect(x + w + 30, base - 28, 90, 8, '#7fa6c8');
@@ -271,16 +277,16 @@ function kovoBuilding(b, x, base, r) {
   b.fillRect(x, base - hh, w, hh, '#f4efe6');
   b.vline(x + w - 1, base - hh, base - 1, '#cfc6b6');
   for (let j = 0; j < 4; j++) {
-    b.fillRect(x, base - hh + 10 + j * 18, w, 3, '#c8202c');
+    b.fillRect(x, base - hh + 10 + j * 18, w, 3, KOVO_BLUE.mid);
     windows(b, x + 4, base - hh + 14 + j * 18, w - 8, 12, { cols: 9, rows: 1, color: '#4a6a8a', r });
   }
   // cedule na střeše
   const label = 'ODBORY KOVO';
   const tw = textWidth(label);
-  b.fillRect(x + Math.round((w - tw) / 2) - 4, base - hh - 15, tw + 8, 13, '#c8202c');
+  b.fillRect(x + Math.round((w - tw) / 2) - 4, base - hh - 15, tw + 8, 13, KOVO_BLUE.main);
   drawText(b, label, x + Math.round((w - tw) / 2), base - hh - 15, '#ffffff', FONT);
   // stožáry s vlajkami
-  for (const [fx, col] of [[x - 16, '#c8202c'], [x + w + 8, '#c8202c'], [x + w + 22, '#1f5fd0']]) {
+  for (const [fx, col] of [[x - 16, KOVO_BLUE.main], [x + w + 8, KOVO_BLUE.mid], [x + w + 22, '#f4f4f4']]) {
     b.vline(fx, base - 76, base - 1, '#d0d6de');
     b.fillRect(fx + 1, base - 75, 14, 9, col);
     b.hline(fx + 1, fx + 14, base - 75, mix(col, '#fff', 0.35));
@@ -345,8 +351,8 @@ const FAR_PAINTERS = {
     townHouses(b, x0 - 20, base, 4, r);
     church(b, x1 - 10, base);
   },
-  skoda(b, x0, x1, base, r) {
-    skodaFactory(b, Math.round((x0 + x1) / 2) - 150, base, r);
+  skoda(b, x0, x1, base, r, marks) {
+    skodaFactory(b, Math.round((x0 + x1) / 2) - 150, base, r, marks);
   },
   kovo(b, x0, x1, base, r) {
     let x = x0 - 40;
@@ -385,7 +391,7 @@ const NEAR_PAINTERS = {
   },
 };
 
-function buildLayer(sections, levelW, f, painters, hazeAmount, base, seed) {
+function buildLayer(sections, levelW, f, painters, hazeAmount, base, seed, marks = {}) {
   const W = Math.ceil(levelW * f + VIEW_W_MAX + 64);
   const b = new PixelBuffer(W, H);
   const r = rng(seed);
@@ -393,20 +399,84 @@ function buildLayer(sections, levelW, f, painters, hazeAmount, base, seed) {
     const paint = painters[s.backdrop];
     if (!paint) continue;
     // rozsah úseku přepočtený do vrstvy (kraje se trochu překrývají)
-    paint(b, layerX(s.x0, f), layerX(s.x1, f), base, r);
+    paint(b, layerX(s.x0, f), layerX(s.x1, f), base, r, marks);
   }
   haze(b, '#cfe6fa', hazeAmount);
   return b;
 }
 
-/** Celé pozadí levelu. sections = [{ x0, x1, backdrop }] v pixelech světa. */
+/**
+ * Celé pozadí levelu. sections = [{ x0, x1, backdrop }] v pixelech světa.
+ * chimney = svítící komín ve vzdálené vrstvě ({ x, y, green, blue }) nebo null.
+ */
 export function buildBackdrop(sections, levelW) {
+  const marks = {};
+  const far = buildLayer(sections, levelW, FAR_FACTOR, FAR_PAINTERS, 0.32, 214, 11, marks);
   return {
     skyDay: buildSky('day'),
     skyGolden: buildSky('golden'),
     clouds: buildClouds(),
     hills: buildHills(),
-    far: buildLayer(sections, levelW, FAR_FACTOR, FAR_PAINTERS, 0.32, 214, 11),
+    far,
     near: buildLayer(sections, levelW, NEAR_FACTOR, NEAR_PAINTERS, 0.12, 226, 23),
+    chimney: marks.chimney ? buildChimneyGlow(marks.chimney) : null,
   };
+}
+
+// ── Svítící komín Škodovky ───────────────────────────────────────────────────
+const GLOW = {
+  green: { core: '#d8ffd0', mid: '#5cf07e', edge: '#1fa04c', halo: '#5cff8a', band: '#ff5a64' },
+  // modrá jako bunda: hrany přesně v barvě bundy, střed rozsvícený
+  blue: { core: '#7486ff', mid: '#3043f0', edge: JACKET.main, halo: '#3043f0', band: '#ff5a64' },
+};
+const GLOW_MARGIN = 6;
+
+/** Komín „rozsvícený“ reflektory + měkká záře kolem (dithering). Kreslí se přes vzdálenou vrstvu. */
+function buildChimneyGlow({ x, top, w, h }) {
+  const M = GLOW_MARGIN;
+  const make = (c) => {
+    const b = new PixelBuffer(w + M * 2, h + M);
+    const halo = parseColor(c.halo);
+    // záře: čím dál od komína, tím řidší a průhlednější
+    for (let y = 0; y < b.h; y++) for (let xx = 0; xx < b.w; xx++) {
+      const dx = Math.max(0, M - xx, xx - (M + w - 1)), dy = Math.max(0, M - y);
+      const d = Math.hypot(dx, dy);
+      if (d === 0 || d > M) continue;
+      const k = 1 - d / (M + 0.5);
+      if (k * 16 < BAYER[y % 4][xx % 4] * 0.9) continue;
+      const i = (y * b.w + xx) * 4;
+      b.data[i] = halo[0]; b.data[i + 1] = halo[1]; b.data[i + 2] = halo[2];
+      b.data[i + 3] = Math.round(40 + 120 * k);
+    }
+    // tělo komína: světlo uprostřed, ke krajům tmavší (válec)
+    for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
+      const t = Math.abs(xx - (w - 1) * 0.4) / (w * 0.6);
+      const ring = y % 14 === 13;
+      let col = t < 0.25 ? c.core : t < 0.7 ? c.mid : c.edge;
+      if (t >= 0.25 && t < 0.4 && (xx + y) % 2) col = c.core;
+      if (ring) col = mix(col, '#000000', 0.18);
+      b.set(M + xx, M + y, col);
+    }
+    for (const by of CHIMNEY_BANDS) for (let y = by; y < by + 5; y++) for (let xx = 0; xx < w; xx++) {
+      b.set(M + xx, M + y, xx > w - 3 ? mix(c.band, '#000000', 0.25) : c.band);
+    }
+    return b;
+  };
+  return { x: x - M, y: top - M, green: make(GLOW.green), blue: make(GLOW.blue) };
+}
+
+/**
+ * Nakreslí svítící komín. Volá se až po bližší vrstvě (a po tónování západu slunce), aby komín
+ * svítil čistou barvou; bližší vrstva ho přesto zakrývá, protože se kreslí jen „za ní“.
+ * blue = 0 zelená … 1 modrá (ve finále, když Povšík rozhazuje penízky), t = čas pro jemné pulzování.
+ */
+export function drawChimneyGlow(r, backdrop, camX, blue = 0, t = 0) {
+  const ch = backdrop.chimney;
+  if (!ch) return;
+  const x = ch.x - camX * FAR_FACTOR;
+  if (x > r.viewW || x + ch.green.width < 0) return;
+  const pulse = 0.88 + Math.sin(t * 2.2) * 0.12;
+  const coverX = -camX * NEAR_FACTOR;
+  if (blue < 1) r.imageBehind(ch.green, x, ch.y, backdrop.near, coverX, 0, (1 - blue) * pulse);
+  if (blue > 0) r.imageBehind(ch.blue, x, ch.y, backdrop.near, coverX, 0, blue * (0.92 + Math.sin(t * 7) * 0.08));
 }

@@ -56,6 +56,37 @@ test('náraz hlavou do bedny nahlásí dlaždici', () => {
   assert.deepEqual(info.headHits, [{ tx: 3, ty: 8 }]);
 });
 
+test('zvedací plošina v úrovni země vezme postavu s sebou nahoru', () => {
+  const m = map([[14, '########']]);
+  const lift = { x: 32, y: 14 * 16, w: 32, h: 8, dy: 0 };
+  const b = body(40, 14 * 16 - 30, 0, 0);
+  // stojí na plošině, která je zatím dole ve stejné výšce jako zem
+  b.vy = 20;
+  let info = moveAndCollide(b, m, 1 / 60, { platforms: [lift] });
+  assert.ok(info.down);
+  assert.equal(info.platform, lift);
+  // plošina se rozjede nahoru; postava se k ní přichytí (jako v Hero.update) a jede s ní
+  for (let i = 0; i < 30; i++) {
+    lift.dy = -2;
+    lift.y += lift.dy;
+    b.y = lift.y - b.h;
+    b.vy = 20;
+    info = moveAndCollide(b, m, 1 / 60, { platforms: [lift] });
+    assert.equal(info.platform, lift, `krok ${i}`);
+  }
+  assert.equal(b.y + b.h, 14 * 16 - 60);
+});
+
+test('plošina pod úrovní země nepřebije pevnou zem', () => {
+  const m = map([[14, '########']]);
+  const low = { x: 32, y: 14 * 16 + 6, w: 32, h: 8, dy: 0 };
+  const b = body(40, 14 * 16 - 31, 0, 120);
+  const info = moveAndCollide(b, m, 1 / 60, { platforms: [low] });
+  assert.ok(info.down);
+  assert.equal(info.platform, null);
+  assert.equal(b.y + b.h, 14 * 16);
+});
+
 test('korekce rohu: hlava se sveze z kraje bloku', () => {
   const m = map([[8, '...X....']]);
   // tělo zasahuje do bloku jen 2 px zprava

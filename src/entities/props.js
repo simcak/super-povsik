@@ -1,4 +1,4 @@
-// Píchačky (checkpoint), zvedací plošina a vrátnice se závorou (cíl).
+// Píchačky (checkpoint), zvedací plošina a 8. brána se závorou (cíl).
 import { TILE } from '../config.js';
 import { overlaps } from '../engine/physics.js';
 
@@ -91,7 +91,7 @@ export class Lift {
 
 const ease = (t) => t * t * (3 - 2 * t);
 
-/** Vrátnice se závorou. Když Povšík projde pod závorou, začne finále. */
+/** 8. brána (vrátnice se závorou). Když Povšík projde pod závorou, začne finále. */
 export class Gate {
   constructor(x, y) {
     this.x = x;

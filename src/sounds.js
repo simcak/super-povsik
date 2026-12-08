@@ -3,19 +3,23 @@
 
 export const SFX = {
   jump: (a, t) => a.tone({ wave: 'pulse25', f: 280, f2: 620, t, dur: 0.13, vol: 0.18 }),
+  // dvojskok: vyšší a kratší „hop“ + šustnutí
+  jump2: (a, t) => {
+    a.tone({ wave: 'pulse12', f: 520, f2: 1150, t, dur: 0.11, vol: 0.15 });
+    a.noise({ t, dur: 0.08, vol: 0.06, freq: 3000, q: 0.7 });
+  },
   land: (a, t) => a.noise({ t, dur: 0.05, vol: 0.12, freq: 500 }),
   // penízek: zvonivý trojzvuk
   coin: (a, t, o = {}) => {
     const k = Math.pow(2, (o.combo || 0) / 24);
     [1047, 1319, 1568].forEach((f, i) => a.tone({ wave: 'pulse12', f: f * k, t: t + i * 0.035, dur: 0.12, vol: 0.14 }));
   },
-  // zaparkování auta: troubení „tůt-tůt“ + zasyčení
-  stomp: (a, t) => {
-    a.tone({ wave: 'pulse50', f: 392, t, dur: 0.09, vol: 0.13 });
-    a.tone({ wave: 'pulse50', f: 494, t, dur: 0.09, vol: 0.1 });
-    a.tone({ wave: 'pulse50', f: 392, t: t + 0.11, dur: 0.12, vol: 0.13 });
-    a.tone({ wave: 'pulse50', f: 494, t: t + 0.11, dur: 0.12, vol: 0.1 });
-    a.noise({ t: t + 0.02, dur: 0.25, vol: 0.12, freq: 4000, q: 0.5 });
+  // zničení auta: plechový náraz, cinknutí skla a padající tón
+  smash: (a, t) => {
+    a.noise({ t, dur: 0.18, vol: 0.32, freq: 900, q: 0.8 });
+    a.tone({ wave: 'triangle', f: 180, f2: 60, t, dur: 0.22, vol: 0.4 });
+    a.noise({ t: t + 0.04, dur: 0.12, vol: 0.1, freq: 6500, q: 2 });
+    a.tone({ wave: 'pulse25', f: 660, f2: 110, t: t + 0.05, dur: 0.35, vol: 0.12 });
   },
   bump: (a, t) => a.tone({ wave: 'triangle', f: 160, f2: 80, t, dur: 0.1, vol: 0.4 }),
   crate: (a, t) => {

@@ -9,9 +9,10 @@
 //   >  montážní pás doprava  <  montážní pás doleva
 //   ^  zvedací plošina       S  palety (pódium ve finále)
 //   C  píchačky (checkpoint) @  start Povšíka
-//   G  vrátnice se závorou (cíl)
+//   G  8. brána se závorou (cíl)
 //   w  člověk v davu (čeká na penízky)
-//   1  KIJA   2  TJOTA   3  OPL   4  BI-VAJ-DI
+//   Auta čínské konkurence (skokem shora se zničí):
+//   1  电车 elektroauto   2  出口 export   3  一万元 za 10 000 jüanů (poskakuje)   4  快充 rychlonabíjení (vyrazí)
 //   !  kužel (ozdoba)   Y  cedule Mladá Boleslav   l  lampa   b  keř   f  plot   t  strom
 
 export const TILE_EMPTY = 0;
@@ -47,10 +48,10 @@ export const LEGEND = {
   '@': { spawn: 'start' },
   G: { spawn: 'goal' },
   w: { spawn: 'person' },
-  1: { spawn: 'car', kind: 'kija' },
-  2: { spawn: 'car', kind: 'tjota' },
-  3: { spawn: 'car', kind: 'opl' },
-  4: { spawn: 'car', kind: 'bivajdi' },
+  1: { spawn: 'car', kind: 'ev' },
+  2: { spawn: 'car', kind: 'export' },
+  3: { spawn: 'car', kind: 'cheap' },
+  4: { spawn: 'car', kind: 'charger' },
   '!': { decor: 'cone' },
   Y: { decor: 'roadSign' },
   l: { decor: 'lamp' },

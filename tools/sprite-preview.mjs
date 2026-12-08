@@ -38,14 +38,14 @@ if (what === 'items' || what === 'all') {
   sheet('items', [
     it.buildCoinFrames(),
     [...it.buildCrateFrames(), it.buildCrateUsed()],
-    [pu.battery, pu.contract, pu.solidarity, h.full, h.empty, it.buildParkingSign(), ic.pause, ic.soundOn, ic.soundOff],
+    [pu.battery, pu.contract, pu.solidarity, h.full, h.empty, ic.pause, ic.soundOn, ic.soundOff],
     [tb.left, tb.right, tb.jump],
   ], { scale: 8, bg: '#5a8fc8' });
 }
 
 if (what === 'cars' || what === 'all') {
   const c = await import('../src/art/cars.js');
-  sheet('cars', c.CAR_KEYS.map((k) => { const s = c.buildCar(k); return [s.right.drive[0], ...s.right.parked, s.left.drive[0], ...s.left.parked]; }), { scale: 6, bg: '#7ec8f0' });
+  sheet('cars', c.CAR_KEYS.map((k) => { const s = c.buildCar(k); return [s.right.drive[0], s.right.drive[1], s.right.wreck, s.left.drive[0], s.left.wreck]; }), { scale: 6, bg: '#7ec8f0' });
 }
 
 if (what === 'props' || what === 'all') {
@@ -58,6 +58,7 @@ if (what === 'props' || what === 'all') {
     [...pr.buildTires(), ...pr.buildConveyor(), pr.buildLift(), pr.buildGirder(), pr.buildPallet(), pr.buildCone(), pr.buildRoadSign()],
     [pr.buildLamp(), pr.buildBush(), pr.buildFence(), pr.buildTree(), pr.buildStageBanner()],
     ...pe.buildPeople().map((p) => Object.values(p)),
+    pe.buildHelpers().map((p) => p.run0), // kolegové ze Solidarity v modrých bundách
   ], { scale: 5, bg: '#7ec8f0' });
 }
 

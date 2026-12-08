@@ -4,8 +4,10 @@ import assert from 'node:assert/strict';
 import { buildHero, HERO_W, HERO_H, POSES } from '../src/art/hero.js';
 import { buildCar, CAR_KEYS } from '../src/art/cars.js';
 import { PORTRAIT } from '../src/art/portrait.js';
-import { buildPeople } from '../src/art/people.js';
-import { hasGlyph, TINY } from '../src/engine/font.js';
+import { buildPeople, buildHelpers } from '../src/art/people.js';
+import { JACKET } from '../src/art/palette.js';
+import { parseColor } from '../src/engine/pixels.js';
+import { hasGlyph, HANZI } from '../src/engine/font.js';
 import { TEXTS } from '../src/texts.js';
 import { LEVELS } from '../src/levels/index.js';
 import { CAR_TYPES } from '../src/art/cars.js';
@@ -34,12 +36,31 @@ test('portrét: všechny řádky stejně dlouhé a všechny znaky mají barvu', 
   }
 });
 
-test('auta mají snímky pro oba směry', () => {
+test('auta mají snímky pro oba směry a vrak', () => {
   for (const k of CAR_KEYS) {
     const c = buildCar(k);
     assert.equal(c.right.drive.length, 4);
     assert.equal(c.left.drive.length, 4);
-    assert.equal(c.right.parked.length, 2);
+    for (const set of [c.right, c.left]) assert.deepEqual([set.wreck.w, set.wreck.h], [c.w, c.h], k);
+  }
+});
+
+test('Povšík má modrou bundu', () => {
+  const f = buildHero(2026).idle[0];
+  const blue = parseColor(JACKET.main);
+  let n = 0;
+  for (let i = 0; i < f.data.length; i += 4) if (f.data[i] === blue[0] && f.data[i + 1] === blue[1] && f.data[i + 2] === blue[2]) n++;
+  assert.ok(n > 40, `modrých pixelů bundy: ${n}`);
+});
+
+test('kolegové ze Solidarity mají modrou bundu a všechny pózy', () => {
+  const blue = parseColor(JACKET.main);
+  for (const p of buildHelpers()) {
+    for (const pose of ['cheer', 'run0', 'run1']) assert.ok(p[pose], pose);
+    const d = p.run0.data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i] === blue[0] && d[i + 1] === blue[1] && d[i + 2] === blue[2]) n++;
+    assert.ok(n > 20);
   }
 });
 
@@ -48,7 +69,7 @@ test('lidé v davu mají všechny pózy', () => {
 });
 
 test('písmo umí všechny znaky z textů hry', () => {
-  const strings = [...Object.values(TEXTS), ...LEVELS.flatMap((l) => [l.year, l.place, l.tagline, l.speech || ''])];
+  const strings = [...Object.values(TEXTS), ...LEVELS.flatMap((l) => [l.year, l.place, l.tagline, l.speech || '', l.groundText?.text || ''])];
   for (const s of strings) for (const ch of s.toUpperCase()) assert.ok(hasGlyph(ch), `chybí znak „${ch}“ v „${s}“`);
-  for (const t of Object.values(CAR_TYPES)) for (const ch of t.label) assert.ok(hasGlyph(ch, TINY), `TINY: ${ch}`);
+  for (const t of Object.values(CAR_TYPES)) for (const ch of t.label) assert.ok(hasGlyph(ch, HANZI), `HANZI: chybí znak ${ch} (auto ${t.label})`);
 });
